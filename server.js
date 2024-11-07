@@ -27,26 +27,39 @@ io.on("connection", (socket) => {
   });
 
   socket.on("drawing", (data) => {
-    const { roomId, color, brushSize, x, y, isDrawing } = data;
-    socket.to(roomId).emit("draw", { color, brushSize, x, y, isDrawing });
+    const { roomId, color, brushSize, x, y, isDrawing,saveHistory } = data;
+ 
+    if(saveHistory){
+    
+      socket.to(roomId).emit("draw", { color, brushSize, x, y, isDrawing, saveHistory});
+    }else{
+      socket.to(roomId).emit("draw", { color, brushSize, x, y, isDrawing });
+    }
+  
   });
 
   socket.on("userName", (data) => {
     const { roomId, name } = data;
     socket.to(roomId).emit("frndName", name);
   });
-
   socket.on("frndCursor", (data) => {
     const { roomId, x, y } = data;
     socket.to(roomId).emit("frndCursorXY", { x, y });
   });
 
-  socket.on("undo", (data) => {
-    const { roomId, lastImage } = data;
-    socket.to(roomId).emit("undo", lastImage);
+  socket.on("setIsTwoCanvas", (data) => {
+  
+    const { roomId, isTwoCanvas } = data;
+    socket.to(roomId).emit("isTwoCanvas", isTwoCanvas);
+  });
+ 
+  socket.on("Undo", (roomId) => {
+  
+    socket.to(roomId).emit("undo");
   });
 
-  socket.on("clear", (roomId) => {
+  socket.on("Clear", (roomId) => {
+   
     socket.to(roomId).emit("clear");
   });
 
