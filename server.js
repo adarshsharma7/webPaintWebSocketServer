@@ -18,7 +18,7 @@ app.get("/", (req, res) => {
 // Initialize Socket.io with CORS settings
 const io = new Server(httpServer, {
   cors: {
-    origin: "https://syncdraw.netlify.app",  // Allow connections from your frontend URL
+    origin: "*",  // Allow connections from your frontend URL
     methods: ["GET", "POST"]
   }
 });
