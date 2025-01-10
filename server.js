@@ -9,16 +9,10 @@ const port = process.env.PORT || 3001;
 // Create an HTTP server
 const httpServer = createServer(app);
 
-
-app.get("/", (req, res) => {
-  res.send("hii");
-});
-
-
 // Initialize Socket.io with CORS settings
 const io = new Server(httpServer, {
   cors: {
-    origin: "*",  // Allow connections from your frontend URL
+    origin: "https://syncdraw.netlify.app",  // Allow connections from your frontend URL
     methods: ["GET", "POST"]
   }
 });
