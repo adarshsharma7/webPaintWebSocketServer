@@ -69,16 +69,27 @@ io.on("connection", (socket) => {
     io.to(to).emit("receiveIceCandidate", { candidate });
   });
 
-  socket.on("drawing", (data) => {
-    const { roomId, color, brushSize, x, y, isDrawing, saveHistory, frndDrawingMode } = data;
-    const userId = socket.id;
-    if (saveHistory) {
-      socket.to(roomId).emit("draw", { userId, color, brushSize, x, y, isDrawing, saveHistory, frndDrawingMode });
-    } else {
-      socket.to(roomId).emit("draw", { userId, color, brushSize, x, y, isDrawing, frndDrawingMode });
-    }
+ socket.on("drawing", (data) => {
+  const { roomId, color, brushSize, x, y, isDrawing, saveHistory, frndDrawingMode } = data;
+  const userId = socket.id; // Add sender’s id
 
-  });
+  const payload = {
+    userId,
+    color,
+    brushSize,
+    x,
+    y,
+    isDrawing,
+    frndDrawingMode,
+  };
+
+  if (saveHistory) {
+    payload.saveHistory = true;
+  }
+
+  socket.to(roomId).emit("draw", payload); // 👈 include userId
+});
+
  
 
   socket.on("drawshape", (data) => {
