@@ -35,6 +35,10 @@ io.on("connection", (socket) => {
     console.log(`Client ${socket.id} joined room ${roomId}`);
   });
 
+socket.on("ping-check", ({ id }) => {
+  socket.emit("pong-check", { id }); // Echo back same id
+});
+
 
   socket.on("msg", ({ msgInput, roomId }) => {
     io.to(roomId).emit("recieveMsg", { msgInput, socketId: socket.id });
