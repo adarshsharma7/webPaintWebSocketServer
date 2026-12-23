@@ -12,7 +12,7 @@ const httpServer = createServer(app);
 // Initialize Socket.io with CORS settings
 const io = new Server(httpServer, {
   cors: {
-    origin: "https://syncdraw.netlify.app",  // Allow connections from your frontend URL
+    origin: ["http://localhost:3000", "https://syncdraw.netlify.app"],  // Allow connections from frontend URLs
     methods: ["GET", "POST"]
   }
 });
@@ -64,8 +64,11 @@ socket.on("ping-check", ({ id }) => {
   socket.on("answerCall", ({ answer, to }) => {
     io.to(to).emit("callAnswered", { answer });
   });
-  socket.on("callDurationOn", () => {
-    io.emit("callDurationON")
+  socket.on("callDurationOn", (roomId) => {
+    const targetRoom = roomId || socket.roomId;
+    if (targetRoom) {
+      io.to(targetRoom).emit("callDurationON");
+    }
   });
 
   socket.on("iceCandidate", ({ candidate, to }) => {
@@ -90,8 +93,9 @@ socket.on("ping-check", ({ id }) => {
     socket.to(roomId).emit("drawShape", { startX, startY, x, y, drawingMode, color, brushSize });
   });
   socket.on("allow-decline-drawing", ({ frndDrawing }) => {
-    socket.to(socket.roomId).emit("allow-decline-drawing", { frndDrawing });
-
+    if (socket.roomId) {
+      socket.to(socket.roomId).emit("allow-decline-drawing", { frndDrawing });
+    }
   })
   socket.on("userName", (data) => {
     const { roomId, name } = data;
